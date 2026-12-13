@@ -3,13 +3,17 @@
 
 For each column it reports how many values are present, how many are
 missing (empty), and — when every present value parses as a number —
-the min, max, and mean. Mixed columns are reported as text so a stray
-label never silently disappears from the stats.
+the min, max, mean, and median. Mixed columns are reported as text so
+a stray label never silently disappears from the stats. Pass ``--json``
+to get the same summary as JSON for other scripts to consume.
 """
 
 from __future__ import annotations
 
+import argparse
 import csv
+import json
+import statistics
 import sys
 from pathlib import Path
 
@@ -36,6 +40,7 @@ def summarize(rows: list[dict[str, str]], fieldnames: list[str]) -> dict:
             entry["min"] = min(numbers)
             entry["max"] = max(numbers)
             entry["mean"] = sum(numbers) / len(numbers)
+            entry["median"] = statistics.median(numbers)
         columns[name] = entry
     return {"rows": len(rows), "columns": columns}
 
@@ -58,22 +63,33 @@ def format_summary(summary: dict) -> str:
         if col["type"] == "numeric":
             line += (
                 f", min={col['min']:g}, max={col['max']:g}, "
-                f"mean={col['mean']:.2f}"
+                f"mean={col['mean']:.2f}, median={col['median']:g}"
             )
         lines.append(line)
     return "\n".join(lines)
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) != 2:
-        print("Usage: python3 csv_summary.py <file.csv>", file=sys.stderr)
-        return 2
+    parser = argparse.ArgumentParser(
+        description="Summarize a CSV file column by column."
+    )
+    parser.add_argument("file", help="path to the CSV file")
+    parser.add_argument(
+        "--json",
+        action="store_true",
+        help="print the summary as JSON instead of text",
+    )
+    args = parser.parse_args(argv[1:])
     try:
-        rows, fieldnames = load(Path(argv[1]))
+        rows, fieldnames = load(Path(args.file))
     except (OSError, ValueError) as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 1
-    print(format_summary(summarize(rows, fieldnames)))
+    summary = summarize(rows, fieldnames)
+    if args.json:
+        print(json.dumps(summary, indent=2))
+    else:
+        print(format_summary(summary))
     return 0
 
 

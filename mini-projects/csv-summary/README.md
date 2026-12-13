@@ -45,7 +45,37 @@ compute. Treating missing values as zero or ignoring non-numeric labels
 would produce confident-looking but wrong means, so the tool reports
 the column type and missing count alongside every statistic.
 
+## Update 2026-12-13: median and `--json`
+
+Continued this mini-project on Sunday by finishing yesterday's next
+step instead of starting something new:
+
+- Numeric columns now also report the **median** (`statistics.median`),
+  which resists outliers better than the mean — e.g. scores
+  10, 20, 30, 100 have mean 40 but median 25.
+- A `--json` flag (via `argparse`) prints the same summary as JSON so
+  other scripts can consume it directly, e.g.
+  `python3 csv_summary.py --json sample.csv | python3 -m json.tool`.
+- Tests grew from 5 to 7: median for odd/even counts, and a `--json`
+  run whose output must parse back with `json.loads`.
+
+Result on `sample.csv` (all 7 tests pass):
+
+```text
+Rows: 4
+- name: text, present=4, missing=0
+- study_minutes: numeric, present=3, missing=1, min=30, max=60, mean=45.00, median=45
+- score: numeric, present=4, missing=0, min=74, max=91, mean=83.75, median=85
+```
+
+What I learned: keeping one `summarize()` dict as the single source of
+truth made this easy — the text formatter and the JSON output both read
+the same structure, so adding a statistic only meant touching one
+place plus its two renderings. Testing the CLI flag end-to-end (temp
+file in, `json.loads` out) catches wiring mistakes that unit-testing
+`summarize()` alone would miss.
+
 ## Next step
 
-Add median and a `--json` output flag so other scripts can consume the
-summary directly.
+Add a `--columns` filter to summarize only selected columns, and
+report the most common value for text columns.
