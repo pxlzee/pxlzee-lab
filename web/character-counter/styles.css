@@ -1,0 +1,13 @@
+:root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+body { margin: 2rem auto; max-width: 34rem; padding: 0 1rem; line-height: 1.5; }
+label { display: block; font-weight: 600; margin-bottom: .35rem; }
+textarea {
+  width: 100%; box-sizing: border-box; padding: .6rem;
+  border: 1px solid #888; border-radius: .5rem; font: inherit;
+}
+textarea:focus-visible { outline: 3px solid #4c9aff; outline-offset: 2px; }
+textarea[aria-invalid="true"] { border-color: #d92d20; }
+#status { font-variant-numeric: tabular-nums; color: #555; }
+#status[data-state="warning"] { color: #b54708; }
+#status[data-state="over"] { color: #d92d20; font-weight: 600; }
+@media (prefers-color-scheme: dark) { #status { color: #aaa; } }
