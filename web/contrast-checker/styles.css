@@ -1,0 +1,73 @@
+* { box-sizing: border-box; }
+
+body {
+  font-family: system-ui, sans-serif;
+  margin: 0;
+  padding: 2rem 1rem;
+  background: #f4f4f6;
+  color: #1a1a2e;
+}
+
+main { max-width: 36rem; margin: 0 auto; }
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+label { display: grid; gap: 0.35rem; font-weight: 600; }
+
+.field { display: flex; gap: 0.5rem; align-items: center; }
+
+input[type="color"] {
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 1px solid #b9b9c4;
+  border-radius: 0.5rem;
+  background: none;
+  cursor: pointer;
+}
+
+input[type="text"] {
+  height: 2.75rem;
+  padding: 0 0.75rem;
+  border: 1px solid #b9b9c4;
+  border-radius: 0.5rem;
+  font: inherit;
+  font-family: ui-monospace, monospace;
+  width: 8rem;
+}
+
+:focus-visible { outline: 3px solid #005fcc; outline-offset: 2px; }
+
+#error { color: #b00020; font-weight: 600; }
+
+#preview {
+  margin-top: 1.5rem;
+  padding: 1.5rem;
+  border: 1px solid #b9b9c4;
+  border-radius: 0.75rem;
+}
+
+.preview-large { font-size: 1.5rem; font-weight: 700; margin-top: 0; }
+
+.ratio { font-size: 1.25rem; }
+
+.badges {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.5rem;
+}
+
+.badges li {
+  padding: 0.6rem 0.8rem;
+  border-radius: 0.5rem;
+  font-weight: 600;
+}
+
+.badges .pass { background: #dff3e2; color: #14532d; }
+.badges .fail { background: #fbe3e3; color: #7f1d1d; }

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WCAG contrast checker</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main>
+    <h1>WCAG contrast checker</h1>
+
+    <div class="controls">
+      <label>
+        Text colour
+        <span class="field">
+          <input type="color" id="fg-picker" value="#1a1a2e">
+          <input type="text" id="fg-text" value="#1a1a2e" spellcheck="false"
+                 aria-describedby="error">
+        </span>
+      </label>
+      <label>
+        Background colour
+        <span class="field">
+          <input type="color" id="bg-picker" value="#ffffff">
+          <input type="text" id="bg-text" value="#ffffff" spellcheck="false"
+                 aria-describedby="error">
+        </span>
+      </label>
+    </div>
+
+    <p id="error" role="alert" hidden></p>
+
+    <section id="preview" aria-label="Preview">
+      <p class="preview-large">Large text preview</p>
+      <p>Normal body text preview. The quick brown fox jumps over the lazy dog.</p>
+    </section>
+
+    <p class="ratio" aria-live="polite">Contrast ratio: <strong id="ratio">–</strong></p>
+
+    <ul id="badges" class="badges"></ul>
+  </main>
+
+  <script type="module">
+    import { describeContrast } from "./contrast.js";
+
+    const $ = (id) => document.getElementById(id);
+    const fields = [
+      { picker: $("fg-picker"), text: $("fg-text") },
+      { picker: $("bg-picker"), text: $("bg-text") },
+    ];
+    const levels = [
+      ["aaNormal", "AA normal text (≥ 4.5)"],
+      ["aaLarge", "AA large text (≥ 3)"],
+      ["aaaNormal", "AAA normal text (≥ 7)"],
+      ["aaaLarge", "AAA large text (≥ 4.5)"],
+    ];
+
+    function render() {
+      const [fg, bg] = fields.map((f) => f.text.value);
+      let result;
+      try {
+        result = describeContrast(fg, bg);
+      } catch {
+        $("error").textContent = "Enter colours as hex, e.g. #1a1a2e or #fff.";
+        $("error").hidden = false;
+        return;
+      }
+      $("error").hidden = true;
+      const preview = $("preview");
+      preview.style.color = fg;
+      preview.style.backgroundColor = bg;
+      $("ratio").textContent = `${result.rounded.toFixed(2)} : 1`;
+      $("badges").replaceChildren(...levels.map(([key, label]) => {
+        const li = document.createElement("li");
+        li.className = result[key] ? "pass" : "fail";
+        li.textContent = `${result[key] ? "Pass" : "Fail"} — ${label}`;
+        return li;
+      }));
+    }
+
+    for (const { picker, text } of fields) {
+      picker.addEventListener("input", () => { text.value = picker.value; render(); });
+      text.addEventListener("input", () => {
+        if (/^#[0-9a-fA-F]{6}$/.test(text.value.trim())) picker.value = text.value.trim();
+        render();
+      });
+    }
+    render();
+  </script>
+</body>
+</html>
